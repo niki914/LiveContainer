@@ -100,6 +100,8 @@ class SharedModel: ObservableObject {
     }()
     
     var mainWindowOpened = false
+
+    @Published var shellUnlocked = false
     
     public static let keychainAccessGroupCount = 128
 

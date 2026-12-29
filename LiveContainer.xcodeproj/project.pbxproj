@@ -201,6 +201,7 @@
 				Assets.xcassets,
 				DefaultIcon.png,
 				Localizable.xcstrings,
+				mock_shell.mp4,
 				Settings.bundle,
 				universal.js,
 			);

@@ -117,8 +117,7 @@ struct LiveContainerSwiftUIApp : SwiftUI.App {
     
     var body: some Scene {
         WindowGroup(id: "Main") {
-            LCTabView()
-                .handlesExternalEvents(preferring: ["*"], allowing: ["*"])
+            RootGateView()
                 .environmentObject(DataManager.shared.model)
         }
         
