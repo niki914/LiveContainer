@@ -17,7 +17,13 @@ struct RootGateView: View {
             }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-            DataManager.shared.model.shellUnlocked = false
+            DataManager.shared.model.shellWillResignActive()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+            DataManager.shared.model.shellReturnedToActive()
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            DataManager.shared.model.shellReturnedToActive()
         }
     }
 }

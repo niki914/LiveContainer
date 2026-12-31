@@ -102,6 +102,43 @@ class SharedModel: ObservableObject {
     var mainWindowOpened = false
 
     @Published var shellUnlocked = false
+    private var shellGraceUntil: Date?
+    private var shellResignedAt: Date?
+    private var shellLockWorkItem: DispatchWorkItem?
+
+    func beginShellGrace(seconds: TimeInterval) {
+        shellGraceUntil = Date().addingTimeInterval(seconds)
+    }
+
+    func shellWillResignActive() {
+        guard shellUnlocked else { return }
+        let now = Date()
+        shellResignedAt = now
+        shellLockWorkItem?.cancel()
+        let grace = shellGraceUntil.map { max($0.timeIntervalSince(now), 0) } ?? 0
+        let work = DispatchWorkItem { [weak self] in
+            guard let self, self.shellUnlocked, self.shellResignedAt != nil else { return }
+            self.shellUnlocked = false
+            self.shellResignedAt = nil
+        }
+        shellLockWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + max(grace, 5), execute: work)
+    }
+
+    func shellReturnedToActive() {
+        shellLockWorkItem?.cancel()
+        shellLockWorkItem = nil
+        defer { shellResignedAt = nil }
+        guard shellUnlocked else { return }
+        let now = Date()
+        if let graceUntil = shellGraceUntil {
+            if graceUntil > now { return }
+            shellGraceUntil = nil
+        }
+        if let resignedAt = shellResignedAt, now.timeIntervalSince(resignedAt) >= 5 {
+            shellUnlocked = false
+        }
+    }
     
     public static let keychainAccessGroupCount = 128
 

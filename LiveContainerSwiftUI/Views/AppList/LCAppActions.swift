@@ -237,6 +237,7 @@ extension LCAppListViewController: UIDocumentPickerDelegate, UIAdaptivePresentat
     }
 
     func chooseIPA() {
+        DataManager.shared.model.beginShellGrace(seconds: 60)
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.ipa, .tipa], asCopy: true)
         picker.delegate = self
         promptPresenter.present(picker, animated: true)
